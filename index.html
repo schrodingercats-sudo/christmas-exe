@@ -12,7 +12,7 @@
 @keyframes giftTextOut{to{opacity:0;transform:translateY(7px) scale(.98)}}
 .gift-animation{position:relative;width:min(100%,300px);height:256px;margin:0 auto 8px;isolation:isolate;overflow:visible}
 .gift-shadow{position:absolute;width:130px;height:22px;left:50%;bottom:12px;margin-left:-65px;border-radius:50%;background:#74415333;filter:blur(7px);animation:giftShadow 2.85s both}
-.gift-drop{position:absolute;left:50%;bottom:15px;width:168px;height:170px;margin-left:-84px;transform-origin:50% 95%;animation:giftDrop .68s cubic-bezier(.22,.72,.32,1) both}
+.gift-drop{position:absolute;z-index:3;left:50%;bottom:15px;width:168px;height:170px;margin-left:-84px;transform-origin:50% 95%;animation:giftDrop .68s cubic-bezier(.22,.72,.32,1) both}
 .gift-jiggle{position:absolute;inset:0;transform-origin:50% 95%;animation:giftJiggle .84s .68s ease-in-out both}
 .gift-base{position:absolute;inset:0;z-index:3;animation:giftBaseAway .62s 2.32s ease-in both}
 .gift-lid{position:absolute;inset:0;z-index:4;transform-origin:50% 50%;animation:giftLidFly .8s 1.52s cubic-bezier(.17,.68,.32,1) both}
