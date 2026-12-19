@@ -32,8 +32,9 @@ export default async function handler(req, res) {
         access: 'private', contentType: 'application/json', addRandomSuffix: false
       });
     return res.status(201).json({ ok: true });
-  } catch {
-    // Never log or return personal message content.
+  } catch (error) {
+    // Log only the SDK's error class; never log message content, request headers, or credentials.
+    console.error('Inbox storage write failed:', error?.name || 'UnknownError');
     return res.status(503).json({ error: 'Message could not be saved' });
   }
 }
