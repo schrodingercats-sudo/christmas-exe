@@ -1,0 +1,8 @@
+{
+  "name": "christmas-exe",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "dependencies": { "@vercel/blob": "^2.0.0" }
+}

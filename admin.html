@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Private inbox · Christmas.exe</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#29202f;color:#4d3440;font-family:system-ui,sans-serif;padding:32px 18px;min-height:100vh}main{max-width:660px;margin:auto;background:#fff7ee;border-radius:22px;padding:28px;box-shadow:0 16px 50px #130f1d80}h1{font:38px Georgia,serif;margin:0 0 8px}p{color:#87626c;line-height:1.5}label{display:block;font-size:13px;margin:20px 0 8px}input,button{font:inherit;border-radius:10px;padding:12px 14px}input{width:100%;border:1px solid #d5aab7;background:#fffefd}button{border:1px solid #9f4c69;background:#a84e6c;color:white;cursor:pointer}button.secondary{background:transparent;color:#9f4c69}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}button:disabled{opacity:.5;cursor:wait}.item{background:#fffdf8;border:1px solid #e6c3c8;border-radius:12px;padding:18px;margin-top:14px}.item time{font-size:12px;color:#97737e}.item p{white-space:pre-wrap;overflow-wrap:anywhere;color:#4d3440;margin:12px 0 0}#status{font-size:13px;color:#8b4b65;min-height:20px}small{color:#8b6571} [hidden]{display:none!important}
+</style></head>
+<body><main>
+<h1>Private inbox</h1><p>Christmas.exe · Messages sent to Pratham</p>
+<form id="login"><label for="password">Inbox password</label><input id="password" type="password" required autocomplete="current-password"><div class="row"><button type="submit">Unlock inbox</button></div></form>
+<section id="inbox" hidden><div class="row"><button id="refresh">Refresh messages</button><button id="logout" class="secondary">Lock inbox</button></div><div id="messages"></div><button id="more" hidden>Load more</button></section>
+<p id="status" role="status"></p>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);let password='',cursor=null,busy=false,items=[];
+function render(){const box=$('messages');box.replaceChildren();for(const m of items.sort((a,b)=>b.createdAt.localeCompare(a.createdAt))){const article=document.createElement('article');article.className='item';const time=document.createElement('time');time.dateTime=m.createdAt;time.textContent=new Date(m.createdAt).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});const p=document.createElement('p');p.textContent=m.message;article.append(time,p);box.append(article)}if(!items.length){const p=document.createElement('p');p.textContent='No messages yet.';box.append(p)}$('more').hidden=!cursor}
+async function load(append=false){if(busy)return;busy=true;const credential=password;$('status').textContent='Loading…';document.querySelectorAll('button').forEach(b=>b.disabled=true);try{const res=await fetch('/api/inbox'+(append&&cursor?'?cursor='+encodeURIComponent(cursor):''),{headers:{Authorization:'Bearer '+credential},cache:'no-store'});const body=await res.json();if(!res.ok)throw Error(body.error||'Inbox unavailable');if(password!==credential)return;cursor=body.cursor;items=append?items.concat(body.messages):body.messages;$('login').hidden=true;$('inbox').hidden=false;$('password').value='';render();$('status').textContent=items.length+' message'+(items.length===1?'':'s')+' loaded.'}catch(e){$('status').textContent=e.message;if($('inbox').hidden)password=''}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false)}}
+$('login').addEventListener('submit',e=>{e.preventDefault();password=$('password').value;load()});$('refresh').onclick=()=>load();$('more').onclick=()=>load(true);$('logout').onclick=()=>{password='';cursor=null;items=[];$('messages').replaceChildren();$('inbox').hidden=true;$('login').hidden=false;$('status').textContent='Inbox locked.';$('password').focus()}
+</script></body></html>
