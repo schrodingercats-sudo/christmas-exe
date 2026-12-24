@@ -794,7 +794,7 @@ function frostWindow(){
     if(!d)return;
     const n=Math.max(1,Math.ceil(d/(radius*.23)));
     for(let i=1;i<=n;i++){
-      const r=radius*(.95+rand()*.1);
+      const r=radius*(.95+Math.random()*.1);
       c.drawImage(brush,last.x+(x-last.x)*i/n-r,last.y+(y-last.y)*i/n-r,2*r,2*r);
     }
     last={x,y};
