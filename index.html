@@ -110,6 +110,8 @@
 @keyframes breathe{50%{transform:scale(.988,1.035)}}
 
 /* Frosted window */
+#content h1[tabindex="-1"]:focus{outline:none}
+.frozen .drift,.frozen .landing i{animation-play-state:paused}
 html.frozen,html.frozen body{overflow:hidden;overscroll-behavior:none}
 #ice{position:fixed;inset:0;z-index:50;isolation:isolate;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;color:#213f5a;transition:opacity .85s ease}
 #ice:active{cursor:grabbing}
@@ -452,11 +454,12 @@ function frostWindow(){
     last={x:e.clientX,y:e.clientY};length=0;
   });
   pane.addEventListener('pointermove',e=>{
-    if(id===e.pointerId)stroke(e.clientX,e.clientY);
+    if(id===e.pointerId&&(length||Math.hypot(e.clientX-last.x,e.clientY-last.y)>5))stroke(e.clientX,e.clientY);
   });
   pane.addEventListener('pointerup',e=>{
     if(id!==e.pointerId)return;
-    id=null;stroke(e.clientX,e.clientY);count();
+    id=null;
+    if(length||Math.hypot(e.clientX-last.x,e.clientY-last.y)>5){stroke(e.clientX,e.clientY);count()}
   });
   pane.addEventListener('lostpointercapture',e=>{if(e.pointerId===id)id=null});
   $('sweep').addEventListener('click',()=>{
