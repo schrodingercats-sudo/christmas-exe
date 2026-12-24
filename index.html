@@ -490,11 +490,12 @@ async function unsealLetter(){
       {transform:'translateY(-117%)',offset:.56,easing:'ease-in-out'},
       {transform:'translateY(0)'}
     ],1210,905,'ease-in-out');
+    const exit='translateY('+box.height*1.35+'px)';
     for(const layer of ['.mail-back','.mail-pocket','.mail-flap']){
       const facing=layer==='.mail-flap'?' rotateX(180deg)':'';
       move(part(layer),[
         {transform:'translateY(0)'+facing,opacity:1},
-        {transform:'translateY(135%)'+facing,opacity:0}
+        {transform:exit+facing,opacity:0}
       ],485,1480,'ease-in-out');
     }
     move(part('.fold-top'),[{transform:'rotateX(-180deg)'},{transform:'rotateX(0deg)'}],590,1990);
