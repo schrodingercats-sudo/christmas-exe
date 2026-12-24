@@ -149,9 +149,33 @@ html.frozen,html.frozen body{overflow:hidden;overscroll-behavior:none}
 @keyframes tumble{18%,55%{transform:translateY(-10%) rotate(-16deg)}36%,73%{transform:rotate(15deg)}90%{transform:scale(1.1,.9)}}
 #cuddle i{position:absolute;top:22%;left:48%;pointer-events:none;font:21px Georgia;color:#ffc9c4;animation:floatAway 1.2s ease-out forwards}
 @keyframes floatAway{from{opacity:0}18%{opacity:1}to{opacity:0;transform:translate(var(--dx),-65px) rotate(var(--tilt))}}
-.night figure:before{bottom:44px}
-#bearHint{display:block;margin-top:6px;font:12px/1.4 system-ui;color:#dae8fc}
-#shake{background:transparent;color:inherit;font:inherit;border:0;text-decoration:underline;text-underline-offset:3px;padding:12px 5px;margin:-10px 0}
+#bearHint{display:flex;justify-content:center;align-items:center;gap:10px;margin:4px auto 0;font:12px/1.4 system-ui;color:#dae8fc}
+#shake{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#fff4e4;font:inherit;background:transparent;border:0;border-radius:16px;padding:4px 0 4px 7px}
+#shake:focus-visible,#cuddle:focus-visible{outline-color:#ffdcaf}
+.phone-icon{transform-origin:19px 21px;animation:phoneDemo 2.25s .6s ease-in-out 4}
+#shake:hover .phone-icon{animation-iteration-count:infinite}
+@keyframes phoneDemo{0%,42%,100%{transform:rotate(0)}7%,23%{transform:rotate(-19deg)}15%,31%{transform:rotate(19deg)}}
+.night figure:before{bottom:67px}
+#cuddle.twirl img{animation:twirl 1.04s ease-in-out}
+#cuddle.dance img{animation:dance 1.26s ease-in-out}
+#cuddle.bounce img{animation:doubleHop 1.12s ease-in-out}
+@keyframes twirl{35%{transform:translateY(-14%) rotateY(160deg)}68%{transform:translateY(-10%) rotateY(320deg)}90%{transform:rotateY(360deg) scale(1.08,.90)}100%{transform:rotateY(360deg)}}
+@keyframes dance{15%,58%{transform:translateX(-12%) rotate(-12deg)}36%,79%{transform:translateX(12%) rotate(12deg)}}
+@keyframes doubleHop{10%,53%,91%{transform:scale(1.12,.89)}30%{transform:translateY(-21%) rotate(-6deg)}72%{transform:translateY(-13%) rotate(6deg)}}
+.wipe-demo{position:absolute;top:clamp(0px,calc(47% + 120px),74%);left:50%;transform:translateX(-50%);pointer-events:none;transition:opacity .24s;filter:drop-shadow(0 2px 3px #ffffffcb)}
+.pixel-hand{position:absolute;top:11px;left:50%;width:40px;height:49px;transform:translateX(-36%) rotate(-16deg);transform-origin:36% 4%;filter:drop-shadow(0 4px 4px #1d456044);animation:wipeDemo 2.6s ease-in-out infinite}
+@keyframes wipeDemo{0%,10%,100%{transform:translateX(-177%) rotate(-19deg)}48%,60%{transform:translateX(104%) rotate(7deg)}}
+#ice.started .wipe-demo{opacity:0}
+#ice canvas{transition:transform .8s cubic-bezier(.48,.04,.74,.45)}
+#ice.melting canvas{transform:translateY(101%)}
+@media(max-height:535px){
+ .ice-title{top:35%}.ice-title svg{height:35px;margin-bottom:4px}
+ .ice-title h2{margin:5px auto}
+ .wipe-demo{top:calc(35% + 69px)}
+ .pixel-hand{width:30px;height:37px}
+ #sweep{bottom:4%;padding:10px 16px}
+}
+@media(max-height:340px){.ice-title svg,.ice-title b{display:none}.wipe-demo{top:52%}}
 </style></head>
 <body>
 <main class="scene">
@@ -255,24 +279,36 @@ function playWithBear(end,original){
   const happy='<path d="M66 57q7-12 14 0m20 0q7-12 14 0" fill="none" stroke="#4a3430" stroke-width="3" stroke-linecap="round"/>';
   const smile='<path d="M79 76Q90 80 101 76Q90 96 79 76" fill="#753f44"/><path d="M85 83q5-5 10 0q-5 5-10 0" fill="#f19b99"/>';
   const hearts='<path fill="#cc4664" d="M73 62C54 48 72 44 73 51C76 43 91 50 73 62M107 62C88 48 106 44 107 51C110 43 125 50 107 62"/>';
-  const dizzy='<path d="M67 49l12 7-12 6m46-13-12 7 12 6" fill="none" stroke="#4a3430" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
-  const faces=[
-    [happy,smile,'✦','Giggling'],
-    [hearts,smile,'♥','Heart eyes'],
-    [eyes,'<ellipse cx="90" cy="80" rx="4" ry="5"/>','❄','Surprised'],
-    [dizzy,smile,'✧','Dizzy']
-  ].map(([face,grin,spark,label])=>['data:image/svg+xml;base64,'+btoa(original.replace(eyes,face).replace(mouth,grin)),spark,label]);
-  let index=0,timer;
+  const wink='<ellipse cx="73" cy="55" rx="4.2" ry="5.2"/><path d="M101 56q6-8 13 0" fill="none" stroke="#4a3430" stroke-width="3" stroke-linecap="round"/>';
+  const stars='<path fill="#ffce57" stroke="#995523" stroke-width="1.4" d="M73 46l3 6 6 1-5 5 1 6-5-3-5 3 1-6-5-5 6-1Z M107 46l3 6 6 1-5 5 1 6-5-3-5 3 1-6-5-5 6-1Z"/>';
+  function face(expression,grin,spark,label,animation='playing'){
+    const svg=original.replace(eyes,expression).replace(mouth,grin);
+    return {src:'data:image/svg+xml;base64,'+btoa(svg),spark,label,animation};
+  }
+  const taps=[
+    face(happy,smile,'✦','Giggling'),
+    face(hearts,smile,'♥','Heart eyes'),
+    face(eyes,'<ellipse cx="90" cy="80" rx="4" ry="5"/>','❄','Surprised')
+  ];
+  const shakes=[
+    face(stars,smile,'★','Starry-eyed','bounce'),
+    face(wink,smile,'♡','Winking','dance'),
+    face(happy,smile,'❄','Laughing','twirl'),
+    face(hearts,smile,'♥','Delighted','shaken')
+  ];
+  let index=0,shakeIndex=0,timer;
   function react(shake=false){
-    const [src,spark,label]=faces[shake?3:index++%3];
+    const {src,spark,label,animation}=shake?shakes[shakeIndex++%shakes.length]:taps[index++%taps.length];
     clearTimeout(timer);
     button.querySelectorAll('i').forEach(i=>i.remove());
     button.className='';void button.offsetWidth;
-    button.className=shake?'shaken':'playing';
+    button.className=animation;
     img.src=src;img.alt=label+' teddy';
-    if(!reduced.matches)for(const side of [-1,0,1]){
+    if(!reduced.matches)for(const side of (shake?[-2,-1,0,1,2]:[-1,0,1])){
       const f=document.createElement('i');f.textContent=spark;f.setAttribute('aria-hidden','true');
-      f.style.setProperty('--dx',side*54+'px');f.style.setProperty('--tilt',side*26+'deg');
+      f.style.setProperty('--dx',side*(shake?40:54)+'px');f.style.setProperty('--tilt',side*26+'deg');
+      if(spark==='★')f.style.color='#ffdc80';
+      if(spark==='❄')f.style.color='#def6ff';
       f.style.animationDelay=Math.abs(side)*.12+'s';button.append(f);
     }
     timer=setTimeout(()=>{
@@ -281,41 +317,44 @@ function playWithBear(end,original){
     },2300);
   }
   button.addEventListener('click',()=>react());
-  const Motion=window.DeviceMotionEvent;
-  if(!Motion||!window.isSecureContext||!matchMedia('(any-pointer:coarse)').matches)return;
-  const toggle=document.createElement('button');
-  toggle.id='shake';toggle.textContent='Enable shake';toggle.setAttribute('aria-pressed','false');
-  end.querySelector('#bearHint').append(' · ',toggle);
-  let enabled=false,previous=null,bump=-Infinity,cooldown=0,received=false,check;
+  end.querySelector('#shake').addEventListener('click',()=>react(true));
+
+  // Use only motion the browser already makes available. Never request sensor access.
+  if(!window.DeviceMotionEvent||!window.isSecureContext||!matchMedia('(any-pointer:coarse)').matches)return;
+  const tip=end.querySelector('#shakeTip');
+  let previous=null,bump=-Infinity,cooldown=0,received=false,check;
   function sense(e){
     const a=e.acceleration?.x!=null?e.acceleration:e.accelerationIncludingGravity;
     if(!a||a.x==null||document.hidden)return;
-    received=true;
+    if(!received){
+      received=true;
+      clearTimeout(check);
+      tip.textContent='Shake your phone';
+    }
     const old=previous;previous={x:a.x,y:a.y,z:a.z};
     const now=performance.now();
-    if(!old||now<cooldown||Math.hypot(a.x-old.x,a.y-old.y,a.z-old.z)<10)return;
-    if(now-bump<65)return;
-    if(now-bump<650){react(true);cooldown=now+1600;bump=-Infinity}
+    if(!old||now<cooldown)return;
+    const jump=Math.hypot(a.x-old.x,a.y-old.y,a.z-old.z);
+    const force=e.acceleration?.x!=null?Math.hypot(a.x,a.y,a.z):Math.abs(Math.hypot(a.x,a.y,a.z)-9.81);
+    if((jump<8&&force<10)||now-bump<85)return;
+    if(now-bump<650){react(true);cooldown=now+1300;bump=-Infinity}
     else bump=now;
   }
   function stop(){
-    enabled=false;previous=null;bump=-Infinity;clearTimeout(check);
     window.removeEventListener('devicemotion',sense);
-    toggle.textContent='Enable shake';toggle.setAttribute('aria-pressed','false');
+    previous=null;bump=-Infinity;clearTimeout(check);
+    tip.textContent='Tap to dance';
   }
-  toggle.addEventListener('click',async()=>{
-    if(enabled){stop();return}
-    toggle.disabled=true;
-    try{
-      if(typeof Motion.requestPermission==='function'&&await Motion.requestPermission()!=='granted')throw Error();
-      enabled=true;received=false;
-      toggle.setAttribute('aria-pressed','true');toggle.textContent='Shake on · Turn off';
-      window.addEventListener('devicemotion',sense,{passive:true});
-      check=setTimeout(()=>{if(!received){stop();toggle.textContent='No motion · Retry'}},4500);
-    }catch{stop();toggle.textContent='Motion blocked · Retry'}
-    finally{toggle.disabled=false}
-  });
+  function listen(){
+    if(document.hidden)return;
+    received=false;
+    window.addEventListener('devicemotion',sense,{passive:true});
+    check=setTimeout(()=>{if(!received)stop()},5000);
+  }
+  document.addEventListener('visibilitychange',()=>{stop();listen()});
   window.addEventListener('pagehide',stop);
+  window.addEventListener('pageshow',()=>{stop();listen()});
+  listen();
 }
 
 function goodnight(){
@@ -339,7 +378,20 @@ function goodnight(){
     scene.querySelector('.brand').style.visibility='hidden';
     const end=document.createElement('section');
     end.className='night';
-    end.innerHTML=`<figure><button id="cuddle" aria-label="Play with your teddy"><img alt="Sleeping teddy" src="data:image/svg+xml;base64,${btoa(sleeping)}"></button><figcaption>${name}<span id="bearHint">Tap to play</span></figcaption></figure>
+    end.innerHTML=`<figure><button id="cuddle" aria-label="Play with your teddy"><img alt="Sleeping teddy" src="data:image/svg+xml;base64,${btoa(sleeping)}"></button><figcaption>${name}<span id="bearHint"><span>Tap the teddy</span>
+  <button id="shake" type="button" aria-label="Make your teddy dance">
+    <svg viewBox="0 0 38 34" width="33" height="31" aria-hidden="true" fill="none" stroke-linejoin="round">
+      <path d="M6 9q-4 6 0 12M3 6q-5 9 0 18M32 9q4 6 0 12M35 6q5 9 0 18" stroke="#b4d8fd" stroke-width="1.5" stroke-linecap="round"/>
+      <g class="phone-icon">
+        <path d="M11 3h2V1h12v2h2v28h-2v2H13v-2h-2Z" fill="#213453" stroke="#f5f8ff" stroke-width="1.5"/>
+        <path d="M13 5h12v22H13Z" fill="#aecee6"/>
+        <path d="M14 12h4v2h2v-2h4v5h-2v2h-2v2h-2v-2h-2v-2h-2Z" fill="#b63e65"/>
+        <path d="M17 30h4" stroke="white" stroke-width="1.5"/>
+      </g>
+    </svg>
+    <span id="shakeTip">Tap to dance</span>
+  </button>
+</span></figcaption></figure>
       <h2 tabindex="-1" style="--delay:.8s">And that's all, Epra.</h2>
       <div style="--delay:2.2s">Well, I hope this little website made you smile, even if it was just for a second.</div>
       <div style="--delay:5s">Take care of yourself, and I hope life treats you well.</div>
@@ -369,7 +421,7 @@ function frostWindow(){
   scene.inert=true;
   document.documentElement.classList.add('frozen');
   for(const flake of document.querySelectorAll('.particles .flake'))pane.append(flake.cloneNode(false));
-  let w,h,radius,id=null,last,length=0,passes=0,effort=0,done=false;
+  let w,h,radius,id=null,last,passes=0,done=false;
   const brush=document.createElement('canvas');
   brush.width=brush.height=128;
   const b=brush.getContext('2d'), edge=b.createRadialGradient(64,64,0,64,64,64);
@@ -377,7 +429,7 @@ function frostWindow(){
   b.fillStyle=edge;b.fillRect(0,0,128,128);
   function size(){
     w=pane.clientWidth;h=pane.clientHeight;
-    radius=Math.max(44,Math.min(145,Math.max(w,h)*.129,Math.min(w,h)*.29));
+    radius=Math.max(58,Math.min(160,Math.max(w,h)*.16,Math.min(w,h)*.36));
     c.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
   }
   const scale=Math.min(window.devicePixelRatio||1,2,1800/Math.max(pane.clientWidth,pane.clientHeight));
@@ -423,22 +475,34 @@ function frostWindow(){
   c.globalCompositeOperation='destination-out';
   // Stretch the existing mask on rotation so cleared areas stay cleared.
   window.addEventListener('resize',size);
+  // A short stroke anywhere counts. Track the return trip too, even if the finger stays down.
+  let origin, farthest, returning, dragged=false;
+  const minimum=22;
+  function begin(x,y){
+    last=origin={x,y};farthest=0;returning=false;dragged=false;
+  }
   function stroke(x,y){
-    const d=Math.hypot(x-last.x,y-last.y), n=Math.max(1,Math.ceil(d/(radius*.23)));
+    const d=Math.hypot(x-last.x,y-last.y);
+    if(!d)return;
+    const n=Math.max(1,Math.ceil(d/(radius*.23)));
     for(let i=1;i<=n;i++){
       const r=radius*(.95+rand()*.1);
       c.drawImage(brush,last.x+(x-last.x)*i/n-r,last.y+(y-last.y)*i/n-r,2*r,2*r);
     }
-    length+=d;last={x,y};
-    if(length>12)pane.classList.add('started');
+    last={x,y};
+    const distance=Math.hypot(x-origin.x,y-origin.y);
+    farthest=Math.max(farthest,distance);
+    if(farthest-distance>=minimum)returning=true;
+    if(farthest>=minimum){
+      dragged=true;
+      pane.classList.add('started');
+    }
   }
   function count(){
-    const ratio=length/Math.min(w,h);
-    length=0;
-    if(ratio<.1)return;
-    passes++;effort+=Math.min(1.25,ratio*1.5+.2);
-    if(passes<6 && effort<4.85){
-      hint.textContent=passes===5||effort>=4.51?'One more swipe ♡':passes>=3?'Almost there…':'Keep wiping…';
+    if(done||!dragged)return;
+    passes+=returning?2:1;
+    if(passes<2){
+      hint.textContent='One more swipe ♡';
       return;
     }
     done=true;pane.classList.add('melting');
@@ -449,25 +513,27 @@ function frostWindow(){
     },reduced.matches?80:880);
   }
   pane.addEventListener('pointerdown',e=>{
-    if(done||id!==null||e.button!==0||e.target.closest('#sweep'))return;
-    id=e.pointerId;pane.setPointerCapture(id);
-    last={x:e.clientX,y:e.clientY};length=0;
+    if(done||id!==null||e.button!==0)return;
+    id=e.pointerId;
+    (e.target.closest('#sweep')||pane).setPointerCapture(id);
+    begin(e.clientX,e.clientY);
   });
   pane.addEventListener('pointermove',e=>{
-    if(id===e.pointerId&&(length||Math.hypot(e.clientX-last.x,e.clientY-last.y)>5))stroke(e.clientX,e.clientY);
+    if(id===e.pointerId&&(farthest||Math.hypot(e.clientX-last.x,e.clientY-last.y)>5))stroke(e.clientX,e.clientY);
   });
   pane.addEventListener('pointerup',e=>{
     if(id!==e.pointerId)return;
     id=null;
-    if(length||Math.hypot(e.clientX-last.x,e.clientY-last.y)>5){stroke(e.clientX,e.clientY);count()}
+    if(farthest||Math.hypot(e.clientX-last.x,e.clientY-last.y)>5){stroke(e.clientX,e.clientY);count()}
   });
   pane.addEventListener('lostpointercapture',e=>{if(e.pointerId===id)id=null});
-  $('sweep').addEventListener('click',()=>{
-    if(done||id!==null)return;
-    const y=h*([.5,.3,.7,.1,.9,.5][passes]);
-    last={x:0,y};stroke(w,y);count();
+  $('sweep').addEventListener('click',e=>{
+    if(done||id!==null||(e.detail>0&&dragged))return;
+    const y=h*(passes ? .63 : .4);
+    begin(0,y);stroke(w,y);count();
   });
 }
+
 function settleSnow(){
   const ridge=document.querySelector('.landing');
   for(let i=0;i<18;i++){
@@ -491,7 +557,17 @@ document.body.insertAdjacentHTML('beforeend',`<section id="ice" aria-label="Fros
 <h2>For <em>Epra</em></h2>
 <span>Something’s hiding under the frost.</span>
 </div>
-<button id="sweep" aria-label="Wipe away a strip of frost"><span aria-hidden="true">⟷</span><span id="wipeHint" aria-live="polite">Swipe to clear the frost</span></button>
+<div class="wipe-demo" aria-hidden="true">
+  <svg width="150" height="30" viewBox="0 0 150 30" fill="none" stroke="#426889" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17 8l-9 7 9 7m116-14 9 7-9 7"/><path d="M9 15h132" stroke-dasharray="2 6"/>
+  </svg>
+  <svg class="pixel-hand" viewBox="0 0 22 27" fill="white" stroke="#172e45" stroke-width="1.6" stroke-linejoin="miter">
+    <path d="M6 16V2h1V1h3v1h1v8h3v1h3v2h3v2h1v7h-1v2h-1v2H8v-2H6v-2H4v-2H2v-2H1v-3h1v-1h2v1h2Z"/>
+    <path d="M8 23h10v-2h2v2h-2v2H9v-1H8Z" fill="#c6dfef" stroke="none"/>
+    <path d="M11 10v5m3-4v5m3-3v4M6 15v3"/>
+  </svg>
+</div>
+<button id="sweep" aria-label="Swipe twice anywhere or tap here twice"><span aria-hidden="true">⟷</span><span id="wipeHint" aria-live="polite">Swipe twice anywhere</span></button>
 </section>`);
 frostWindow();
 </script></body></html>
