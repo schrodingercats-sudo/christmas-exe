@@ -174,6 +174,38 @@ html.frozen,html.frozen body{overflow:hidden;overscroll-behavior:none}
  #sweep{bottom:4%;padding:10px 16px}
 }
 @media(max-height:340px){.ice-title svg,.ice-title b{display:none}.wipe-demo{top:52%}}
+
+/* The flap, pocket and folded stationery move independently. */
+.mail-button{display:block;width:min(164px,68%);aspect-ratio:1.62;margin:21px auto 24px;padding:0;border:0;background:none;position:relative;animation:bob 4s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+.mail{display:block;position:relative;width:100%;height:100%;isolation:isolate;container-type:inline-size;perspective:1050px}
+.mail-back,.mail-flap,.mail-pocket{position:absolute;inset:0;border-radius:4% / 6%}
+.mail-back{background:linear-gradient(160deg,#ac526d,#eb9da9 75%);box-shadow:0 8px 12px #61253432,0 1px 2px #752d4680}
+.mail-flap{height:65%;z-index:4;transform-origin:50% 0;filter:drop-shadow(0 2px 2px #843c5359)}
+.mail-flap:before,.mail-flap:after,.mail-pocket:before,.mail-pocket:after{content:'';position:absolute;inset:0;border-radius:inherit}
+.mail-flap:before{background:linear-gradient(#ffe1d4,#efacb6);clip-path:polygon(0 0,100% 0,100% 5%,53% 96%,50% 98%,47% 96%,0 5%)}
+.mail-flap:after{inset:0 4% 9%;background:#fff5d3;clip-path:polygon(0 9%,50% 98%,100% 9%,100% 11%,50% 100%,0 11%)}
+.wax{position:absolute;z-index:1;top:68%;left:41.5%;width:17%;aspect-ratio:1;display:grid;place-items:center;border-radius:48% 52% 49% 45%;font:16px/1 Georgia;font-size:8cqw;color:#ffe6bf;background:radial-gradient(circle at 35% 28%,#d4757f,#a23356 70%);border:1px solid #983450;box-shadow:inset 0 0 0 2px #e58a8d,0 2px 4px #75223866;text-shadow:0 1px #751939}
+.mail-pocket{z-index:3;overflow:hidden;filter:drop-shadow(0 -1px 1px #803c4c35)}
+.mail-pocket:before{background:linear-gradient(100deg,#ffd7cb,#eda1ab 58%,#ffc1bf);clip-path:polygon(0 0,50% 65%,100% 0,100% 100%,0 100%)}
+.mail-pocket:after{background:linear-gradient(#f2a7b3,#ffdbcd);clip-path:polygon(0 100%,0 96%,46% 49%,50% 47%,54% 49%,100% 96%,100% 100%)}
+.mail-sheet{position:absolute;z-index:2;left:5%;top:6%;width:90%;height:88%;perspective:1100px}
+.leaf,.leaf-face{position:absolute;inset:0;display:block;background:linear-gradient(165deg,#fffcf1,#ffefe0);box-shadow:0 1px 4px #64224129}
+.leaf-face{backface-visibility:hidden;box-shadow:none}
+.fold-top{top:-100%;bottom:100%;transform-origin:bottom;transform:rotateX(-180deg);z-index:2}
+.fold-bottom{top:100%;bottom:-100%;transform-origin:top;transform:rotateX(180deg);z-index:1}
+.fold-top,.fold-bottom{transform-style:preserve-3d}
+.fold-top:after,.fold-bottom:after{content:'❦';display:grid;place-items:center;position:absolute;inset:6%;border:1px solid #cf9e8566;color:#bc7284;font:24px Georgia;font-size:10cqw;backface-visibility:hidden;transform:rotateX(180deg)}
+.sheet-center{background:linear-gradient(#efdaca,#fff5e9 9%,#fffaee 90%,#f4dfcc)}
+.ink-lines{position:absolute;inset:13% 12%;background:repeating-linear-gradient(transparent 0 13%,#99667455 13% 15%);clip-path:polygon(0 0,100% 0,100% 43%,83% 43%,83% 59%,100% 59%,100% 75%,65% 75%,65% 100%,0 100%)}
+.fold-top .ink-lines{top:47%}.fold-bottom .ink-lines{bottom:52%}
+.mail-greeting,.mail-sign{position:absolute;top:21%;left:12%;font:italic 16px Georgia;font-size:7cqw;color:#a34f6b}
+.mail-sign{top:auto;left:auto;right:12%;bottom:19%;font-size:6cqw}
+.mail-stage{position:fixed;inset:0;display:grid;place-items:center;z-index:60;overflow:hidden;touch-action:none;pointer-events:auto}
+.mail-stage .mail{width:min(78vw,49svh,298px);height:auto;aspect-ratio:1.62}
+.mail-stage .mail-sheet{box-shadow:0 6px 18px #511d3636}
+.mail-stage .mail-flap:before{background:linear-gradient(#fbd3c9,#e69ba7)}
+html.unsealing{overflow:hidden;overscroll-behavior:none}
+@media(max-height:610px){.mail-button{width:132px;margin:14px auto 18px}}
 </style></head>
 <body>
 <main class="scene">
@@ -265,7 +297,18 @@ const pages=[
 ()=>`<div class="overline">a little something, just for you</div>${art('gift','float')}<h1>Hey, <em>Epra.</em></h1><p class="welcome-line">Welcome to your little corner of the internet.</p><p>I made a little Christmas surprise for you.</p><div class="actions">${primary('Let’s begin ♡','open')}</div><div class="fine">From Pratham, with warm wishes.</div>`,
 ()=>`${art('gift','float')}<h1>A little <em>Christmas gift.</em></h1><p id="prankText">Ready to unwrap it?</p><div class="prank-arena">${primary('Unwrap ♡','yes')}${secondary('No','no')}</div><div class="reaction" id="reaction" aria-hidden="true">✧</div><div class="fine prank-status" id="joke" role="status"></div>`,
 ()=>revealAnimated?`${giftRevealArt()}<div class="gift-caption"><h1>A little <em>surprise.</em></h1><p>Find the companion that's just right for you.</p></div>`:bearConfirmed?awardMarkup():pickerMarkup(),
-()=>`<div class="overline">A letter for you</div>${art('letter','float')}<h1>Oh, one <em>last thing.</em></h1><p>Some things are easier to write than to say. So I left a little note inside this envelope.</p><div class="actions">${primary('Open the envelope ♡','4')}</div>`,
+()=>`<div class="overline">A letter for you</div><button type="button" class="mail-button" data-action="4" aria-label="Unseal the letter for Epra">
+  <span class="mail" aria-hidden="true">
+    <span class="mail-back"></span>
+    <span class="mail-flap"><span class="wax">♥</span></span>
+    <span class="mail-sheet">
+      <span class="leaf fold-top"><span class="leaf-face"><span class="mail-greeting">Dear Epra,</span><span class="ink-lines"></span></span></span>
+      <span class="leaf sheet-center"><span class="ink-lines"></span></span>
+      <span class="leaf fold-bottom"><span class="leaf-face"><span class="ink-lines"></span><span class="mail-sign">Pratham ♡</span></span></span>
+    </span>
+    <span class="mail-pocket"></span>
+  </span>
+</button><h1>Oh, one <em>last thing.</em></h1><p>Some things are easier to write than to say. So I left a little note inside this envelope.</p><div class="actions">${primary('Open the envelope ♡','4')}</div>`,
 ()=>`<article class="book-letter"><div class="book-kicker">A LITTLE NOTE · DECEMBER 2026</div><div class="book-ornament" aria-hidden="true">❦</div><h1>Before the year <em>ends.</em></h1><div class="book-rule"></div><div class="letter"><p class="salutation">Dear Epra,</p><p>Well, first of all, Merry Christmas!</p><p class="dropcap">I don't really know how to start this letter, but yeah, there are some things I wanted to say.</p><p>As you already know, I had a crush on you, and I guess I made things a little awkward by telling you about it. But the way you handled that situation and made me understand where I was wrong, I actually appreciate that.</p><p>And yeah, about me deleting messages. I know you hate that thing. 😭</p><p>The reason I do that is because sometimes after sending a message, I start thinking that maybe I'm annoying you or disturbing you too much. So my stupid brain decides to delete it, which somehow ends up annoying you more. Great logic, I know.</p><p>I know we don't really know each other that much, and I don't want to force anything either. I'm just glad that I got to talk to you.</p><p>Also, don't overthink why I made this website. I'm a computer engineering student, so making a website instead of buying a Christmas card is probably the most normal thing I could do.</p><p>I just wanted to make something nice for you. That's all. You don't have to give me anything in return.</p><p>I hope you liked the little teddy bear and the website. And I hope next year brings you lots of happiness and good things.</p><p>Merry Christmas again, Epra.</p><div class="signature">Take care :)<br>Pratham</div></div><div class="book-rule"></div><div class="book-end">❦</div></article><div class="actions">${primary('Turn the page ♡','5')}</div>`,
 ()=>`<div class="overline"></div><h1>A little space <em>for you.</em></h1><p>If you feel like writing back, I’d love to hear from you.</p><textarea id="note" aria-label="Optional message to Pratham" maxlength="2000" placeholder="Write a little message to Pratham…"></textarea><div class="fine">Optional. Press Send to share your message with Pratham privately.</div><div class="actions">${primary('Send message ♡','send')}${secondary('Finish','6')}</div><div class="notice" id="notice" role="status"></div>`,
 ()=>`<div class="overline">delivery completed</div><h1>Keep a little <em>memory.</em></h1><p>Merry Christmas, Epra. I hope this made you smile.</p><div class="polaroid" aria-label="Teddy bear keepsake for Epra"><div class="photo" style="${bearColors(chosenBear())}">${bearImg(chosenBear())}</div><div class="polaroid-name">For Epra ♡</div><div class="polaroid-teddy">${escapeHTML(chosenName())}</div><div class="polaroid-date">Christmas 2026 · From Pratham</div></div><div class="actions">${primary('Download your Polaroid ↓','download')}${secondary('One last thing ♡','night')}</div><div class="notice" id="notice" role="status"></div>`];
@@ -402,13 +445,92 @@ function goodnight(){
   },reduced.matches?0:750);
   setTimeout(()=>video.pause(),1700);
 }
+
+async function unsealLetter(){
+  if(transitioning||stage!==3)return;
+  const source=content.querySelector('.mail');
+  if(reduced.matches||!source?.animate){go(4,true);return}
+  transitioning=true;
+  const frame=document.querySelector('.frame');
+  const overlay=document.createElement('div');
+  const animations=[];
+  function move(el,frames,duration,delay=0,easing='cubic-bezier(.35,0,.2,1)'){
+    const animation=el.animate(frames,{duration,delay,easing,fill:delay?'forwards':'both'});
+    animations.push(animation);
+    return animation;
+  }
+  try{
+    const from=source.getBoundingClientRect();
+    const mail=source.cloneNode(true);
+    overlay.className='mail-stage';
+    overlay.setAttribute('aria-hidden','true');
+    overlay.append(mail);
+    document.body.append(overlay);
+    document.documentElement.classList.add('unsealing');
+    frame.inert=true;
+    source.style.visibility='hidden';
+    const box=mail.getBoundingClientRect();
+    const dx=from.left+from.width/2-box.left-box.width/2;
+    const dy=from.top+from.height/2-box.top-box.height/2;
+    const part=selector=>mail.querySelector(selector);
+    const fade=move(frame,[{opacity:1},{opacity:0}],350);
+    move(mail,[{transform:'translate('+dx+'px,'+dy+'px) scale('+from.width/box.width+')'},{transform:'none'}],450);
+    // At the hinge's edge-on position the flap passes behind the note.
+    move(part('.wax'),[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.35)'}],240,215);
+    move(part('.mail-flap'),[
+      {transform:'rotateX(0deg)',zIndex:4},
+      {transform:'rotateX(89deg)',zIndex:4,offset:.49},
+      {transform:'rotateX(91deg)',zIndex:1,offset:.51},
+      {transform:'rotateX(180deg)',zIndex:1}
+    ],600,345,'ease-in-out');
+    const sheet=part('.mail-sheet');
+    // Lift the folded note clear of the pocket before centering it.
+    move(sheet,[
+      {transform:'translateY(0)'},
+      {transform:'translateY(-117%)',offset:.56,easing:'ease-in-out'},
+      {transform:'translateY(0)'}
+    ],1210,905,'ease-in-out');
+    for(const layer of ['.mail-back','.mail-pocket','.mail-flap']){
+      const facing=layer==='.mail-flap'?' rotateX(180deg)':'';
+      move(part(layer),[
+        {transform:'translateY(0)'+facing,opacity:1},
+        {transform:'translateY(135%)'+facing,opacity:0}
+      ],485,1480,'ease-in-out');
+    }
+    move(part('.fold-top'),[{transform:'rotateX(-180deg)'},{transform:'rotateX(0deg)'}],590,1990);
+    await move(part('.fold-bottom'),[{transform:'rotateX(180deg)'},{transform:'rotateX(0deg)'}],600,2320).finished;
+
+    // Align the unfolded page with the reading card and reveal the original letter.
+    const flat=sheet.getBoundingClientRect();
+    stage=4;render(true);window.scrollTo(0,0);
+    const target=frame.querySelector('.paper').getBoundingClientRect();
+    const scale=target.width/flat.width;
+    const shift=target.top+1.5*flat.height*scale-flat.top-flat.height/2;
+    fade.cancel();
+    move(frame,[{opacity:0},{opacity:1}],490);
+    await move(mail,[
+      {transform:'none',opacity:1},
+      {transform:'translateY('+shift+'px) scale('+scale+')',opacity:0}
+    ],530).finished;
+  }catch{
+    // Keep the letter readable even if an animation is interrupted.
+    if(stage!==4){stage=4;render(true);window.scrollTo(0,0)}
+  }finally{
+    for(const animation of animations)animation.cancel();
+    overlay.remove();frame.inert=false;
+    document.documentElement.classList.remove('unsealing');
+    transitioning=false;
+    content.querySelector('h1')?.focus({preventScroll:true});
+  }
+}
+
 function render(focus=false){document.querySelector('.scene').classList.toggle('reading',stage===4);content.innerHTML=pages[stage]();content.classList.remove('enter');void content.offsetWidth;content.classList.add('enter');$('progress').innerHTML=pages.map((_,i)=>`<span class="dot ${i===stage?'current':i<stage?'done':''}" ${i===stage?'aria-current="step"':''}></span>`).join('');$('progress').setAttribute('aria-label',`Step ${stage+1} of ${pages.length}`);if(stage===2&&!revealAnimated&&!bearConfirmed){$('bearName').addEventListener('input',e=>bearName=e.target.value)}if(stage===5){$('note').value=note;$('note').addEventListener('input',e=>{note=e.target.value});if(sent){$('note').disabled=true;content.querySelector('[data-action=send]').disabled=true;$('notice').textContent='Message sent to Pratham.'}}if(focus&&!(stage===2&&revealAnimated)){const h=content.querySelector('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
 function go(n,immediate=false){if(transitioning)return;const finish=()=>{stage=n;if(n===1){noAttempts=0;revealAnimated=false;openingGift=false}content.classList.remove('page-leave');render(true);window.scrollTo({top:0,behavior:'instant'});transitioning=false};if(immediate||reduced.matches){finish();return}transitioning=true;content.classList.remove('enter');content.classList.add('page-leave');setTimeout(finish,240)}
 async function downloadPolaroid(button){button.disabled=true;const notice=$('notice');try{const v=chosenBear(),img=bearImages[bearIndex];await img.decode();const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1320;const c=canvas.getContext('2d');c.fillStyle='#fffdf8';c.fillRect(0,0,1080,1320);const grad=c.createLinearGradient(0,55,0,1045);grad.addColorStop(0,v.dark);grad.addColorStop(.53,v.mid);grad.addColorStop(1,v.light);c.fillStyle=grad;c.fillRect(55,55,970,970);c.save();c.beginPath();c.rect(55,55,970,970);c.clip();const glow=c.createRadialGradient(540,480,40,540,480,530);glow.addColorStop(0,'#ffe5d0aa');glow.addColorStop(1,'#ffe5d000');c.fillStyle=glow;c.fillRect(55,55,970,970);for(let i=0;i<68;i++){const x=65+(i*137.51)%950,y=65+(i*97.73)%940;c.fillStyle=i%4===0?'#fff8e7c0':'#fff8e760';c.beginPath();c.arc(x,y,2+i%5,0,Math.PI*2);c.fill()}c.drawImage(img,165,230,750,625);c.restore();c.textAlign='center';c.fillStyle='#8b4b65';c.font='italic 86px Georgia, serif';c.fillText('For Epra ♡',540,1127);c.fillStyle='#8b4b65';c.font='44px Georgia, serif';c.fillText(chosenName(),540,1193,900);c.fillStyle='#7d6570';c.font='32px Georgia, serif';c.fillText('Christmas 2026 · From Pratham',540,1250);const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('PNG export failed')),'image/png'));const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Epra-'+v.id+'-Christmas-2026-Polaroid.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);notice.textContent='Your Polaroid is ready to keep.'}catch{notice.textContent='The image could not be downloaded. Please try again.'}finally{button.disabled=false}}
 async function sendNote(b){if(sending||sent)return;const notice=$('notice');const message=note.trim();if(!message){notice.textContent='Write a message first, or finish without sending.';$('note').focus();return}sending=true;b.disabled=true;$('note').disabled=true;content.querySelector('[data-action="6"]').disabled=true;notice.textContent='Sending…';try{const res=await fetch('/api/reply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message}),signal:AbortSignal.timeout(15000)});if(!res.ok){const err=await res.json().catch(()=>({}));throw new Error(res.status===503?'The private inbox is temporarily unavailable.':err.error||'Message could not be sent.')}sent=true;notice.textContent='Your message was sent to Pratham. ♡';b.textContent='Message sent ✓';setTimeout(()=>{if(stage===5)go(6)},900)}catch(err){notice.textContent=(err.message==='The private inbox is temporarily unavailable.'?err.message:'Could not send.')+' Your message is still here. Please try again.';$('note').disabled=false;b.disabled=false;content.querySelector('[data-action="6"]').disabled=false}finally{sending=false}}
 
 function burst(btn){if(reduced.matches)return;const rect=btn.getBoundingClientRect();for(let i=0;i<13;i++){const el=document.createElement('span');el.className='burst';el.textContent=i%3===0?'✧':'♡';el.style.left=rect.left+rect.width/2+'px';el.style.top=rect.top+rect.height/2+'px';const a=i*2*Math.PI/13;el.style.setProperty('--x',Math.cos(a)*100+'px');el.style.setProperty('--y',Math.sin(a)*100+'px');el.style.setProperty('--rot',i*43+'deg');document.body.append(el);setTimeout(()=>el.remove(),1100)}}
-content.addEventListener('click',async e=>{const b=e.target.closest('button[data-action]');if(!b||b.disabled||openingGift||transitioning)return;const a=b.dataset.action;if(a==='open'){burst(b);go(1);return}if(a==='yes'){startGiftReveal();return}if(a==='no'){const slots=[['53%','58px'],['3%','88px'],['53%','88px'],['3%','58px']];if(noAttempts>=slots.length){content.innerHTML=`<h1>Take <em>care, Epra.</em></h1>${art('bear')}<p>Wishing you a lovely Christmas.</p>`;$('progress').innerHTML='';return}const [left,top]=slots[noAttempts++];b.classList.add('dodge');b.style.left=left;b.style.top=top;if(noAttempts===slots.length)b.textContent='No, thanks';return}if(a==='bear-prev'){changeBear(bearIndex-1,-1);return}if(a==='bear-next'){changeBear(bearIndex+1,1);return}if(a.startsWith('bear-select-')){const i=Number(a.slice(12));if(Number.isInteger(i)&&i>=0&&i<bearVariants.length)changeBear(i,i>=bearIndex?1:-1);return}if(a==='bear-confirm'){bearConfirmed=true;rewardSound();render(true);return}if(a==='bear-edit'){bearConfirmed=false;render(true);return}if(a==='send'){await sendNote(b);return}if(a==='night'){goodnight();return}if(a==='download'){await downloadPolaroid(b);return}if(/^\d$/.test(a)&&Number(a)<pages.length){if(a==='6')burst(b);go(Number(a))}});
+content.addEventListener('click',async e=>{const b=e.target.closest('button[data-action]');if(!b||b.disabled||openingGift||transitioning)return;const a=b.dataset.action;if(a==='open'){burst(b);go(1);return}if(a==='yes'){startGiftReveal();return}if(a==='no'){const slots=[['53%','58px'],['3%','88px'],['53%','88px'],['3%','58px']];if(noAttempts>=slots.length){content.innerHTML=`<h1>Take <em>care, Epra.</em></h1>${art('bear')}<p>Wishing you a lovely Christmas.</p>`;$('progress').innerHTML='';return}const [left,top]=slots[noAttempts++];b.classList.add('dodge');b.style.left=left;b.style.top=top;if(noAttempts===slots.length)b.textContent='No, thanks';return}if(a==='bear-prev'){changeBear(bearIndex-1,-1);return}if(a==='bear-next'){changeBear(bearIndex+1,1);return}if(a.startsWith('bear-select-')){const i=Number(a.slice(12));if(Number.isInteger(i)&&i>=0&&i<bearVariants.length)changeBear(i,i>=bearIndex?1:-1);return}if(a==='bear-confirm'){bearConfirmed=true;rewardSound();render(true);return}if(a==='bear-edit'){bearConfirmed=false;render(true);return}if(a==='send'){await sendNote(b);return}if(a==='4'){await unsealLetter();return}if(a==='night'){goodnight();return}if(a==='download'){await downloadPolaroid(b);return}if(/^\d$/.test(a)&&Number(a)<pages.length){if(a==='6')burst(b);go(Number(a))}});
 content.addEventListener('keydown',e=>{if(stage!==2||revealAnimated||bearConfirmed||e.target instanceof HTMLInputElement)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();changeBear(bearIndex+(e.key==='ArrowRight'?1:-1),e.key==='ArrowRight'?1:-1)}});
 for(let i=0;i<35;i++){let f=document.createElement('i');f.className='flake';let size=2+(i*7%5);f.style.cssText=`left:${(i*31%101)}%;width:${size}px;height:${size}px;animation-duration:${12+i%13}s;animation-delay:-${i*.93}s;--drift:${(i%2?-1:1)*(25+i%35)}px;opacity:${.25+(i%5)*.1}`;$('particles').append(f)}
 // Paint translucent ice once, then erase along the actual finger path.
